@@ -1,0 +1,15 @@
+[package]
+name = "taskbar-watts"
+version = "1.0.0"
+edition = "2021"
+description = "Live watts on the Windows taskbar"
+license = "MIT"
+repository = "https://github.com/NeGitNeGel/taskbar-watts"
+publish = false
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
