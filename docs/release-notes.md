@@ -1,5 +1,5 @@
-First release.
+Adds AMD Ryzen processors. This has not been tried on an AMD computer yet, so please compare the number with another monitor and open an issue if it is wrong.
 
-Download `taskbar-watts.zip`, unpack it and double-click `INSTALL.cmd`. Windows may warn you because the program isn't code-signed. The zip is built from this repository by GitHub Actions.
+The program also retries for a minute if it can't read the processor at startup.
 
-It reads Intel processors, the first NVIDIA card, and the battery on laptops. Plugged in, the number is the processor and graphics card, not the whole computer.
+To update, run `UNINSTALL.cmd` in `C:\\Program Files\\Taskbar Watts`, then `INSTALL.cmd` from the new `taskbar-watts.zip`. The zip is built from this repository by GitHub Actions.

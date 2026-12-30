@@ -1,4 +1,4 @@
-Taskbar Watts contains one file made by others:
+Taskbar Watts contains two files made by others:
 
 IntelMSR.bin, the signed IntelMSR module of PawnIO.Modules, release 0.2.3
 Copyright (C) the PawnIO.Modules authors, licensed under LGPL-2.1
@@ -7,7 +7,14 @@ Unmodified. SHA-256 ed41a0d0de082f4668a9caccb9681ebbad97a8ed3452c41918dda1eb454b
 Its source:  https://github.com/namazso/PawnIO.Modules/tree/0.2.3
 A copy:      https://github.com/NeGitNeGel/taskbar-watts/tree/main/third_party/PawnIO.Modules
 
-To use another version of the module, replace IntelMSR.bin in third_party and build
+AMDFamily17.bin, the signed AMDFamily17 module of PawnIO.Modules, release 0.2.12
+Copyright (C) namazso and the PawnIO.Modules authors, licensed under LGPL-2.1-or-later
+Unmodified. SHA-256 dae74615761b78bdf064dfb3e136252ddcc6fc727d88f14738d0e5800d427a91
+
+Its source:  https://github.com/namazso/PawnIO.Modules/tree/0.2.12
+A copy:      https://github.com/NeGitNeGel/taskbar-watts/tree/main/third_party/PawnIO.Modules-0.2.12
+
+To use another version of a module, replace IntelMSR.bin in third_party and build
 the program again. PawnIO itself is not included. The licence follows.
 
 ------------------------------------------------------------------------------

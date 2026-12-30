@@ -16,7 +16,13 @@ extern "system" {
 }
 
 /// PawnIO's signed IntelMSR module, unmodified (LGPL-2.1, see third_party)
-const MODULE: &[u8] = include_bytes!("../third_party/PawnIO.Modules/IntelMSR.bin");
+const INTEL: &[u8] = include_bytes!("../third_party/PawnIO.Modules/IntelMSR.bin");
+/// The AMDFamily17 module for Ryzen (families 17h-1Ah), unmodified, same licence
+const AMD: &[u8] = include_bytes!("../third_party/PawnIO.Modules-0.2.12/AMDFamily17.bin");
+
+/// (module, power unit register, package energy counter)
+const VENDORS: [(&[u8], u64, u64); 2] =
+    [(INTEL, 0x606, 0x611), (AMD, 0xC001_0299, 0xC001_029B)];
 
 type Execute = unsafe extern "system" fn(H, *const u8, *const u64, usize,
                                          *mut u64, usize, *mut usize) -> i32;
@@ -43,12 +49,17 @@ struct Cpu {
     handle: H,
     execute: Execute,
     joules_per_tick: f64,
+    energy: u64,
     last: u32,
     at: Instant,
 }
 
 impl Cpu {
     unsafe fn open() -> Option<Cpu> {
+        VENDORS.iter().find_map(|&(module, unit, energy)| Cpu::try_open(module, unit, energy))
+    }
+
+    unsafe fn try_open(module: &[u8], unit: u64, energy: u64) -> Option<Cpu> {
         let dll = load(r"C:\Program Files\PawnIO\PawnIOLib.dll");
         if dll.is_null() {
             return None;
@@ -57,15 +68,25 @@ impl Cpu {
         let load_module = symbol!(dll, "pawnio_load",
                                   unsafe extern "system" fn(H, *const u8, usize) -> i32);
         let execute = symbol!(dll, "pawnio_execute", Execute);
+        let close = symbol!(dll, "pawnio_close", unsafe extern "system" fn(H) -> i32);
         let mut handle: H = std::ptr::null();
-        if open(&mut handle) < 0 || load_module(handle, MODULE.as_ptr(), MODULE.len()) < 0 {
+        if open(&mut handle) < 0 {
             return None;
         }
-        let mut cpu = Cpu { handle, execute, joules_per_tick: 0.0, last: 0, at: Instant::now() };
-        let units = cpu.msr(0x606)?; // MSR_RAPL_POWER_UNIT
-        cpu.joules_per_tick = 0.5f64.powi(((units >> 8) & 0x1F) as i32);
-        cpu.last = cpu.msr(0x611)? as u32; // MSR_PKG_ENERGY_STATUS
-        Some(cpu)
+        // the module of the other vendor refuses to load
+        let mut cpu = Cpu { handle, execute, joules_per_tick: 0.0, energy, last: 0, at: Instant::now() };
+        let ready = load_module(handle, module.as_ptr(), module.len()) >= 0;
+        match (ready.then(|| cpu.msr(unit)).flatten(), ready.then(|| cpu.msr(energy)).flatten()) {
+            (Some(units), Some(last)) => {
+                cpu.joules_per_tick = 0.5f64.powi(((units >> 8) & 0x1F) as i32);
+                cpu.last = last as u32;
+                Some(cpu)
+            }
+            _ => {
+                close(handle);
+                None
+            }
+        }
     }
 
     fn msr(&self, register: u64) -> Option<u64> {
@@ -78,7 +99,7 @@ impl Cpu {
     }
 
     fn watt(&mut self) -> Option<f64> {
-        let now = self.msr(0x611)? as u32;
+        let now = self.msr(self.energy)? as u32;
         let seconds = self.at.elapsed().as_secs_f64();
         let joules = f64::from(now.wrapping_sub(self.last)) * self.joules_per_tick;
         self.last = now;
@@ -149,14 +170,20 @@ pub struct Reading {
 pub struct Sensors {
     cpu: Option<Cpu>,
     gpu: Option<Gpu>,
+    /// tries left, in case the driver isn't ready yet at sign-in
+    retries: u32,
 }
 
 impl Sensors {
     pub fn new() -> Self {
-        Sensors { cpu: unsafe { Cpu::open() }, gpu: None }
+        Sensors { cpu: unsafe { Cpu::open() }, gpu: None, retries: 30 }
     }
 
     pub fn read(&mut self) -> Reading {
+        if self.cpu.is_none() && self.retries > 0 {
+            self.retries -= 1;
+            self.cpu = unsafe { Cpu::open() };
+        }
         // read on battery too, so the average isn't stale when the charger is back
         let cpu = self.cpu.as_mut().and_then(Cpu::watt);
         if let Some(w) = battery_watt() {

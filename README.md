@@ -30,10 +30,10 @@ To remove it, run `UNINSTALL.cmd` in that folder.
 ## What you need
 
 - 64-bit Windows 11. The preview was taken there, and I haven't tried Windows 10.
-- For the processor: an Intel chip and the free [PawnIO](https://pawnio.eu) driver. The installer asks before it installs it. AMD processors aren't read yet.
+- For the processor: an Intel chip or an AMD Ryzen, and the free [PawnIO](https://pawnio.eu) driver. The installer asks before it installs it. AMD reading is new and hasn't been tried on an AMD computer yet.
 - For the graphics card: NVIDIA with its normal driver. Only the first card is read.
 
-It runs as administrator because the processor's energy counter can't be read without it. The module it uses for that can only read, not change anything.
+It runs as administrator because the processor's energy counter can't be read without it. The program only uses its module to read the energy counter.
 
 ## Good to know
 
@@ -56,4 +56,4 @@ cargo build --release
 
 ## Licence
 
-[MIT](LICENSE). The bundled `IntelMSR.bin` belongs to [PawnIO.Modules](https://github.com/namazso/PawnIO.Modules) and is under LGPL-2.1, see [THIRD-PARTY.txt](THIRD-PARTY.txt).
+[MIT](LICENSE). The bundled `IntelMSR.bin` and `AMDFamily17.bin` belong to [PawnIO.Modules](https://github.com/namazso/PawnIO.Modules) and is under LGPL-2.1, see [THIRD-PARTY.txt](THIRD-PARTY.txt).

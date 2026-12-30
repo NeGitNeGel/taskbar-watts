@@ -30,7 +30,7 @@ Kaldırmak için o klasördeki `UNINSTALL.cmd` dosyasını çalıştır.
 ## Gerekenler
 
 - 64 bit Windows 11. Windows 10'da denemedim.
-- İşlemci için: Intel işlemci ve ücretsiz [PawnIO](https://pawnio.eu) sürücüsü. Kurulum, yüklemeden önce sorar. AMD işlemciler henüz okunmuyor.
+- İşlemci için: Intel ya da AMD Ryzen işlemci ve ücretsiz [PawnIO](https://pawnio.eu) sürücüsü. Kurulum, yüklemeden önce sorar. AMD okuması yeni, henüz AMD bir bilgisayarda denenmedi.
 - Ekran kartı için: NVIDIA ve normal sürücüsü. Yalnızca ilk kart okunur.
 
 Yönetici olarak çalışır, çünkü işlemcinin enerji sayacı başka türlü okunamıyor. Bunun için kullandığı modül yalnızca okuyabilir, bir şeyi değiştiremez.
@@ -46,4 +46,4 @@ Sende yanlış gösteriyorsa ya da hiç görünmüyorsa işlemcini, ekran kartı
 
 ## Lisans
 
-[MIT](LICENSE). İçindeki `IntelMSR.bin`, [PawnIO.Modules](https://github.com/namazso/PawnIO.Modules) projesine ait ve LGPL-2.1 lisanslı. Ayrıntısı [THIRD-PARTY.txt](THIRD-PARTY.txt) dosyasında.
+[MIT](LICENSE). İçindeki `IntelMSR.bin` ve `AMDFamily17.bin`, [PawnIO.Modules](https://github.com/namazso/PawnIO.Modules) projesine ait ve LGPL-2.1 lisanslı. Ayrıntısı [THIRD-PARTY.txt](THIRD-PARTY.txt) dosyasında.
