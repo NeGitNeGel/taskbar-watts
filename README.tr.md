@@ -37,7 +37,6 @@ Yönetici olarak çalışır, çünkü işlemcinin enerji sayacı başka türlü
 
 ## Bilmende fayda var
 
-- Bir Intel dizüstünde beş okumada işlemci değeri LibreHardwareMonitor'den en fazla 0,6 W farklıydı, ekran kartı değeri aynıydı.
 - Yeşil pil değeri doğrudan Windows'tan geliyor, ama bir ölçüm cihazıyla karşılaştırmadım.
 - Yaklaşık 28 MB bellek kullanıyor, büyük kısmı muhtemelen NVIDIA'nın kütüphanesi.
 - Ana ekranın altındaki koyu görev çubuğuna göre çizildi. Açık renkli çubukta koyu bir kutu olarak görünür.

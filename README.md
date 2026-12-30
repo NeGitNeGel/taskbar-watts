@@ -37,7 +37,6 @@ It runs as administrator because the processor's energy counter can't be read wi
 
 ## Good to know
 
-- On one Intel laptop the processor value stayed within 0.6 W of LibreHardwareMonitor in five readings, and the graphics card value was the same.
 - The green battery value comes straight from Windows, but I haven't checked it against a meter.
 - It uses about 28 MB of memory, probably mostly NVIDIA's own library.
 - It is drawn for a dark taskbar at the bottom of the main screen. On a light taskbar you get a dark box.
