@@ -18,6 +18,14 @@ Windows, prize takılı bilgisayarın toplam tüketimini programlara söylemiyor
 
 Sayı 2 saniyede bir yenilenir, tam ekran uygulamalarda gizlenir. Kapatmak için sağ tıkla.
 
+## Günlük ve maliyet
+
+- Fareyle sayının üstünde durunca bugünün ve bu ayın tüketimi ile TL tutarı görünür. Sağ tık menüsündeki **Tüketim özeti** pil ve priz değerlerini ayrı gösterir.
+- Her gün ve her ay, `C:\Program Files\Taskbar Watts` klasöründeki `daily.csv` ve `monthly.csv` dosyalarına 5 dakikada bir yazılır.
+- Yalnızca program açıkken geçen süre sayılır. Prizdeyken yalnızca işlemci ve ekran kartı ölçüldüğü için tutar "en az" diye yazar.
+- Birim fiyat 3,24 TL/kWh ile başlar (mesken alt kademe, Nisan 2026). Değiştirmek için aynı klasördeki `price.txt` dosyasına rakamı yazıp (yönetici izni gerekir) programı yeniden başlat.
+- Kaldırınca bu dosyalar silinmez.
+
 ## Kurulum
 
 1. [Son sürümdeki](https://github.com/NeGitNeGel/taskbar-watts/releases/latest) zip dosyasını indir ve aç.
@@ -30,7 +38,7 @@ Kaldırmak için o klasördeki `UNINSTALL.cmd` dosyasını çalıştır.
 ## Gerekenler
 
 - 64 bit Windows 11. Windows 10'da denemedim.
-- İşlemci için: Intel ya da AMD Ryzen işlemci ve ücretsiz [PawnIO](https://pawnio.eu) sürücüsü. Kurulum, yüklemeden önce sorar. AMD okuması yeni, henüz AMD bir bilgisayarda denenmedi.
+- İşlemci için: Intel ya da AMD Ryzen işlemci ve ücretsiz [PawnIO](https://pawnio.eu) sürücüsü. Kurulum, yüklemeden önce sorar. İşlemci okuması hem Intel hem AMD bilgisayarda denendi ve çalışıyor.
 - Ekran kartı için: NVIDIA ve normal sürücüsü. Yalnızca ilk kart okunur.
 
 Yönetici olarak çalışır, çünkü işlemcinin enerji sayacı başka türlü okunamıyor. Bunun için kullandığı modül yalnızca okuyabilir, bir şeyi değiştiremez.

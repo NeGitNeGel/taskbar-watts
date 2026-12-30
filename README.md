@@ -16,7 +16,15 @@ One 270 KB program written in Rust with no other libraries. It never connects to
 
 Windows doesn't tell programs how much a plugged-in computer draws in total. For that you need a meter at the wall socket.
 
-The number is new every 2 seconds. It hides while an app is full screen. Right-click it to exit.
+The number is new every 2 seconds. It hides while an app is full screen. Right-click it for the usage summary or to exit.
+
+## Log and cost
+
+- Rest the pointer on the number to see the energy used today and this month, and what it cost.
+- Every day and month is written to `daily.csv` and `monthly.csv` in `C:\Program Files\Taskbar Watts`, saved every 5 minutes.
+- Only time while the program runs is counted. Plugged in, only the processor and graphics card are measured, so the cost says "at least".
+- On Turkish Windows the price starts at 3.24 TL per kWh (household low tier, April 2026). Elsewhere no cost is shown until you set a price. To set your own, put a line such as `0.30 EUR` in `price.txt` in that folder (needs administrator rights), then restart the program.
+- Uninstalling keeps these files.
 
 ## Install
 
@@ -30,7 +38,7 @@ To remove it, run `UNINSTALL.cmd` in that folder.
 ## What you need
 
 - 64-bit Windows 11. The preview was taken there, and I haven't tried Windows 10.
-- For the processor: an Intel chip or an AMD Ryzen, and the free [PawnIO](https://pawnio.eu) driver. The installer asks before it installs it. AMD reading is new and hasn't been tried on an AMD computer yet.
+- For the processor: an Intel chip or an AMD Ryzen, and the free [PawnIO](https://pawnio.eu) driver. The installer asks before it installs it. Processor reading has been tried and works on both Intel and AMD.
 - For the graphics card: NVIDIA with its normal driver. Only the first card is read.
 
 It runs as administrator because the processor's energy counter can't be read without it. The program only uses its module to read the energy counter.

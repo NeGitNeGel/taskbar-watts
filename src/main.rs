@@ -4,6 +4,7 @@
 #![windows_subsystem = "windows"]
 
 mod bar;
+mod log;
 mod sensors;
 
 fn main() {

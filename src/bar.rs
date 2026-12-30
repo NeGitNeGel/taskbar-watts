@@ -1,4 +1,5 @@
 //! A small text on the taskbar, just left of the notification area (battery, sound, network).
+use crate::log::{text, Log};
 use crate::sensors::Sensors;
 use std::cell::RefCell;
 use std::ffi::c_void;
@@ -32,7 +33,6 @@ struct Paint {
 extern "system" {
     fn CreateMutexW(attr: H, owner: i32, name: *const u16) -> H;
     fn GetLastError() -> u32;
-    fn GetUserDefaultUILanguage() -> u16;
 }
 
 #[link(name = "shell32")]
@@ -72,6 +72,10 @@ extern "system" {
                       rect: H) -> i32;
     fn DestroyMenu(menu: H) -> i32;
     fn DestroyWindow(h: H) -> i32;
+    fn SendMessageW(h: H, msg: u32, w: usize, l: isize) -> isize;
+    fn GetWindowLongPtrW(h: H, index: i32) -> isize;
+    fn SetWindowLongPtrW(h: H, index: i32, value: isize) -> isize;
+    fn MessageBoxW(h: H, text: *const u16, title: *const u16, kind: u32) -> i32;
 }
 
 #[link(name = "gdi32")]
@@ -85,8 +89,61 @@ extern "system" {
     fn SetTextColor(dc: H, color: u32) -> u32;
 }
 
+#[repr(C)]
+struct ToolInfo {
+    size: u32,
+    flags: u32,
+    hwnd: H,
+    id: usize,
+    rect: Rect,
+    instance: H,
+    text: *const u16,
+    param: isize,
+}
+
+#[link(name = "comctl32")]
+extern "system" {
+    fn InitCommonControls();
+}
+
+/// The window that appears when the pointer rests on the number
+unsafe fn tooltip(owner: H) -> H {
+    InitCommonControls();
+    // TOPMOST; POPUP | TTS_ALWAYSTIP | TTS_NOPREFIX
+    let tip = CreateWindowExW(0x8, wide("tooltips_class32").as_ptr(), null(), 0x8000_0003,
+                              0, 0, 0, 0, owner, null_mut(), null_mut(), null_mut());
+    let text = wide("...");
+    let info = tool_info(owner, &text);
+    SendMessageW(tip, 0x432, 0, &info as *const _ as isize); // TTM_ADDTOOLW
+    SendMessageW(tip, 0x418, 0, scale(360) as isize); // several lines
+    SendMessageW(tip, 0x403, 2, 30000); // TTM_SETDELAYTIME: stay open for 30 s
+    tip
+}
+
+fn tool_info(owner: H, text: &[u16]) -> ToolInfo {
+    ToolInfo {
+        size: std::mem::size_of::<ToolInfo>() as u32,
+        flags: 0x1 | 0x10, // TTF_IDISHWND | TTF_SUBCLASS
+        hwnd: owner,
+        id: owner as usize,
+        rect: [0; 4],
+        instance: null_mut(),
+        text: text.as_ptr(),
+        param: 0,
+    }
+}
+
+unsafe fn update_tooltip(owner: H, tip: H) {
+    let text = STATE.with(|s| s.borrow().as_ref().map(|s| wide(&s.log.tip())));
+    if let Some(text) = text {
+        let info = tool_info(owner, &text);
+        SendMessageW(tip, 0x439, 0, &info as *const _ as isize); // TTM_UPDATETIPTEXTW
+    }
+}
+
 struct State {
     sensors: Sensors,
+    log: Log,
     value: Vec<u16>,
     label: Vec<u16>,
     color: u32,
@@ -101,17 +158,13 @@ fn wide(s: &str) -> Vec<u16> {
     s.encode_utf16().chain(Some(0)).collect()
 }
 
-/// Turkish if Windows is in Turkish, English otherwise.
-fn text(en: &'static str, tr: &'static str) -> &'static str {
-    if unsafe { GetUserDefaultUILanguage() } & 0x3FF == 0x1F { tr } else { en }
-}
-
 fn scale(v: i32) -> i32 {
     v * unsafe { GetDpiForSystem() } as i32 / 96
 }
 
 fn update(state: &mut State) {
     let r = state.sensors.read();
+    state.log.add(r.watt, r.total);
     state.value = wide(&r.watt.map_or("- W".into(), |w| format!("{w:.0} W")));
     // green: the real total, orange: only the parts we can read (0x00BBGGRR)
     let (label, color) = match (r.total, r.cpu, r.gpu) {
@@ -148,12 +201,20 @@ unsafe fn place(hwnd: H) {
     SetWindowPos(hwnd, -1, t[0] - width, b[1] + 1, width, b[3] - b[1] - 1, 0x10);
 }
 
+fn save() {
+    STATE.with(|s| s.borrow_mut().as_mut().map(|s| s.log.save()));
+}
+
 unsafe extern "system" fn wnd_proc(hwnd: H, msg: u32, w: usize, l: isize) -> isize {
     match msg {
         0x113 => {
             // WM_TIMER
             STATE.with(|s| s.borrow_mut().as_mut().map(update));
             place(hwnd);
+            let tip = GetWindowLongPtrW(hwnd, -21) as H; // GWLP_USERDATA
+            if !tip.is_null() {
+                update_tooltip(hwnd, tip);
+            }
             InvalidateRect(hwnd, null(), 0);
         }
         0x0F => {
@@ -182,19 +243,30 @@ unsafe extern "system" fn wnd_proc(hwnd: H, msg: u32, w: usize, l: isize) -> isi
         0x205 => {
             // right click
             let menu = CreatePopupMenu();
+            AppendMenuW(menu, 0, 2, wide(text("Usage summary", "Tüketim özeti")).as_ptr());
             AppendMenuW(menu, 0, 1, wide(text("Exit", "Çıkış")).as_ptr());
             let mut at = [0; 2];
             GetCursorPos(&mut at);
             SetForegroundWindow(hwnd);
             let chosen = TrackPopupMenu(menu, 0x100, at[0], at[1], 0, hwnd, null_mut());
             DestroyMenu(menu);
+            if chosen == 2 {
+                // the timer runs while the box is open: let go of STATE first
+                let summary = STATE.with(|s| s.borrow().as_ref().map(|s| s.log.summary()));
+                if let Some(summary) = summary {
+                    MessageBoxW(null_mut(), wide(&summary).as_ptr(), wide("Taskbar Watts").as_ptr(), 0x40000);
+                }
+            }
             if chosen == 1 {
+                save();
                 EXIT.store(true, Ordering::Relaxed);
                 DestroyWindow(hwnd);
             }
         }
         // Exit was chosen, or Explorer restarted and took us down with the taskbar
         0x02 => PostQuitMessage(0),
+        // signing out or shutting down
+        0x16 if w != 0 => save(),
         _ => return DefWindowProcW(hwnd, msg, w, l),
     }
     0
@@ -212,6 +284,9 @@ pub fn run(sensors: Sensors) {
                                              5, 0, face.as_ptr());
         let mut state = State {
             sensors,
+            // the log sits next to the program (Program Files: only administrators can write)
+            log: Log::open(std::env::current_exe().ok()
+                           .and_then(|p| p.parent().map(Into::into)).unwrap_or_default()),
             value: wide("..."),
             label: wide(""),
             color: 0x00A0_A0A0,
@@ -244,6 +319,9 @@ pub fn run(sensors: Sensors) {
                                        0, 0, 0, 0, bar, null_mut(), null_mut(), null_mut());
             if !bar.is_null() && !hwnd.is_null() {
                 place(hwnd);
+                let tip = tooltip(hwnd);
+                SetWindowLongPtrW(hwnd, -21, tip as isize);
+                update_tooltip(hwnd, tip);
                 SetTimer(hwnd, 1, 2000, null_mut());
                 while GetMessageW(&mut msg, null_mut(), 0, 0) > 0 {
                     DispatchMessageW(&msg);
