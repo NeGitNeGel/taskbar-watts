@@ -23,7 +23,9 @@ Sayı 2 saniyede bir yenilenir, tam ekran uygulamalarda gizlenir. Kapatmak için
 - Fareyle sayının üstünde durunca bugünün ve bu ayın tüketimi ile TL tutarı görünür. Sağ tık menüsündeki **Tüketim özeti** pil ve priz değerlerini ayrı gösterir.
 - Her gün ve her ay, `C:\Program Files\Taskbar Watts` klasöründeki `daily.csv` ve `monthly.csv` dosyalarına 5 dakikada bir yazılır.
 - Yalnızca program açıkken geçen süre sayılır. Prizdeyken yalnızca işlemci ve ekran kartı ölçüldüğü için tutar "en az" diye yazar.
-- Birim fiyat 3,24 TL/kWh ile başlar (mesken alt kademe, Nisan 2026). Değiştirmek için aynı klasördeki `price.txt` dosyasına rakamı yazıp (yönetici izni gerekir) programı yeniden başlat.
+- Birim fiyat Windows'ta seçili ülkeye göre gelir: Avrupa'nın çoğu (Eurostat, 2026 ilk yarı), Türkiye (mesken alt kademe, Nisan 2026), Birleşik Krallık (Ofgem tavanı, Ocak-Mart 2027) ve ABD (EIA ortalaması, Eylül 2026). Bunlar ortalamadır ve eskir.
+- Başka ülke ya da kendi fiyatın için aynı klasördeki `price.txt` dosyasına `3,24 TL` gibi bir satır yaz (yönetici izni gerekir) ve programı yeniden başlat. Listede olmayan ülkede yalnızca kWh görünür.
+- Her günün tutarı, o anki fiyatla kayda yazılır.
 - Kaldırınca bu dosyalar silinmez.
 
 ## Kurulum

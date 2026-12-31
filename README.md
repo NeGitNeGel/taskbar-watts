@@ -23,7 +23,9 @@ The number is new every 2 seconds. It hides while an app is full screen. Right-c
 - Rest the pointer on the number to see the energy used today and this month, and what it cost.
 - Every day and month is written to `daily.csv` and `monthly.csv` in `C:\Program Files\Taskbar Watts`, saved every 5 minutes.
 - Only time while the program runs is counted. Plugged in, only the processor and graphics card are measured, so the cost says "at least".
-- On Turkish Windows the price starts at 3.24 TL per kWh (household low tier, April 2026). Elsewhere no cost is shown until you set a price. To set your own, put a line such as `0.30 EUR` in `price.txt` in that folder (needs administrator rights), then restart the program.
+- The price follows the country set in Windows: most of Europe (Eurostat, first half of 2026), Turkey, the UK (Ofgem cap, January to March 2027) and the US (EIA average, September 2026). These are averages and they age. Your own tariff may differ.
+- For another country or your own price, put a line such as `0.30 EUR` in `price.txt` in that folder (needs administrator rights), then restart the program. Other countries show only kWh until you do.
+- Each day's cost is saved with it, at the price in use then.
 - Uninstalling keeps these files.
 
 ## Install
